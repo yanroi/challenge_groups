@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#0a0f1a"/>
+<title>⚡ Challng</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0f1a;--surface:#111827;--surface2:#1e293b;--border:#1e2d45;
+  --text:#f1f5f9;--muted:#64748b;--orange:#f97316;--green:#22c55e;--purple:#a855f7;
+  --font-d:'Bebas Neue',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--font-b)}
+#root{min-height:100vh;display:flex;flex-direction:column;max-width:480px;margin:0 auto}
+.loading{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;color:var(--muted);gap:.75rem;font-size:.9rem}
+.loading-spinner{width:32px;height:32px;border:3px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.scroll-area{flex:1;overflow-y:auto;padding:1.25rem}
+
+/* NICKNAME */
+.nick-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem;gap:2rem}
+.nick-hero{text-align:center}
+.nick-logo{font-family:var(--font-d);font-size:3.5rem;color:var(--orange);letter-spacing:.08em}
+.nick-sub{color:var(--muted);font-size:.9rem;margin-top:.25rem}
+.nick-form{width:100%;display:flex;flex-direction:column;gap:1rem}
+
+/* HOME */
+.home-screen{display:flex;flex-direction:column;gap:1.25rem;padding-bottom:6rem}
+.home-header{display:flex;align-items:center;justify-content:space-between;padding-top:.25rem}
+.app-logo{font-family:var(--font-d);font-size:2rem;letter-spacing:.08em;color:var(--orange)}
+.app-tagline{font-size:.72rem;color:var(--muted)}
+.nick-chip{display:flex;align-items:center;gap:.4rem;background:var(--surface2);border:1px solid var(--border);border-radius:99px;padding:.3rem .75rem;font-size:.78rem;cursor:pointer;transition:border-color .15s}
+.nick-chip:hover{border-color:var(--orange)}
+.nick-avatar{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;color:#fff;flex-shrink:0}
+.section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+.challenge-list{display:flex;flex-direction:column;gap:.6rem}
+.cl-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;align-items:center;justify-content:space-between;cursor:pointer;transition:border-color .15s,transform .1s;gap:.75rem}
+.cl-card:hover{border-color:#334155;transform:translateY(-1px)}
+.cl-card-left{display:flex;align-items:center;gap:.75rem;flex:1;min-width:0}
+.cl-color-bar{width:4px;height:40px;border-radius:99px;flex-shrink:0}
+.cl-name{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-meta{font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:.4rem;margin-top:.1rem;flex-wrap:wrap}
+.badge{font-size:.65rem;padding:.1rem .45rem;border-radius:99px;font-weight:600}
+.badge-active{background:rgba(249,115,22,.15);color:var(--orange)}
+.badge-done{background:rgba(34,197,94,.15);color:var(--green)}
+.badge-soon{background:rgba(100,116,139,.15);color:var(--muted)}
+.badge-group{background:rgba(168,85,247,.15);color:var(--purple)}
+.cl-mini-bar{height:3px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:.5rem;width:100%;max-width:160px}
+.cl-mini-fill{height:100%;border-radius:99px}
+.cl-card-right{text-align:right;flex-shrink:0}
+.cl-pct{font-family:var(--font-d);font-size:1.3rem;line-height:1}
+.cl-streak{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.empty-section{color:var(--muted);font-size:.82rem;text-align:center;padding:1.25rem;background:var(--surface);border:1px dashed var(--border);border-radius:12px}
+.fab-row{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);display:flex;gap:.6rem;max-width:440px;width:calc(100% - 2.5rem)}
+.btn-fab{flex:1;border:none;border-radius:99px;padding:.85rem 1rem;font-size:.88rem;font-weight:600;font-family:var(--font-b);cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:transform .15s}
+.btn-fab:hover{transform:translateY(-2px)}
+.btn-fab-personal{background:var(--orange);color:#fff}
+.btn-fab-group{background:var(--purple);color:#fff}
+
+/* SETUP */
+.setup-screen{display:flex;flex-direction:column;gap:2rem}
+.setup-hero{text-align:center}
+.setup-swatch{width:48px;height:48px;border-radius:50%;margin:0 auto .75rem}
+.setup-hero h1{font-family:var(--font-d);font-size:2.8rem;letter-spacing:.04em}
+.setup-hero p{color:var(--muted);font-size:.85rem;margin-top:.25rem}
+.setup-form{display:flex;flex-direction:column;gap:1rem}
+.field{display:flex;flex-direction:column;gap:.4rem}
+.field-row{display:flex;gap:.75rem}
+.field-row .field{flex:1}
+label{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:500}
+input[type=text],input[type=number],input[type=date]{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:.75rem 1rem;font-family:var(--font-b);font-size:1rem;width:100%;outline:none;transition:border-color .15s}
+input:focus{border-color:var(--orange)}
+input::placeholder{color:var(--muted)}
+input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.5)}
+.btn-primary{border:none;border-radius:8px;padding:.9rem;font-size:1rem;font-weight:600;font-family:var(--font-b);cursor:pointer;color:#fff;transition:opacity .15s,transform .1s;width:100%}
+.btn-primary:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-purple{border:none;border-radius:8px;padding:.9rem;font-size:1rem;font-weight:600;font-family:var(--font-b);cursor:pointer;color:#fff;background:var(--purple);transition:opacity .15s,transform .1s;width:100%}
+.btn-purple:hover:not(:disabled){opacity:.88;transform:translateY(-1px)}
+.btn-purple:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:none;border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:.75rem;font-size:.85rem;cursor:pointer;font-family:var(--font-b);transition:all .15s;width:100%}
+.btn-ghost.sm{width:auto;padding:.6rem 1rem;flex:1}
+.btn-ghost:hover{border-color:var(--muted);color:var(--text)}
+.btn-danger{flex:1;background:#ef4444;color:#fff;border:none;border-radius:8px;padding:.6rem 1rem;font-size:.9rem;font-weight:600;font-family:var(--font-b);cursor:pointer}
+.divider{display:flex;align-items:center;gap:.75rem;color:var(--muted);font-size:.78rem}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.join-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.join-box-title{font-weight:600;font-size:.88rem}
+.err-text{font-size:.78rem;color:#ef4444}
+.info-banner{background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.25);border-radius:12px;padding:1rem;font-size:.8rem;color:#c4b5fd;line-height:1.6}
+.info-banner b{display:block;margin-bottom:.3rem;font-size:.85rem}
+.info-banner code{background:rgba(168,85,247,.2);padding:.1rem .35rem;border-radius:4px;font-family:monospace;font-size:.78rem}
+
+/* DETAIL HEADER */
+.detail-header{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.25rem;border-bottom:1px solid var(--border);background:var(--surface);gap:.5rem}
+.btn-back{background:none;border:none;color:var(--muted);cursor:pointer;font-family:var(--font-b);font-size:.85rem;padding:.25rem;flex-shrink:0}
+.btn-back:hover{color:var(--text)}
+.detail-title-wrap{display:flex;align-items:center;gap:.6rem;flex:1;min-width:0}
+.detail-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.detail-name{font-weight:600;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail-meta{font-size:.7rem;color:var(--muted)}
+.btn-del{background:none;border:none;cursor:pointer;font-size:1.1rem;opacity:.5;transition:opacity .15s;flex-shrink:0}
+.btn-del:hover{opacity:1}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--surface);overflow-x:auto}
+.tab{flex:1;min-width:fit-content;padding:.75rem .5rem;font-size:.75rem;font-family:var(--font-b);font-weight:500;background:none;border:none;color:var(--muted);cursor:pointer;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+
+/* TODAY */
+.today-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;display:flex;flex-direction:column;align-items:center;gap:1rem}
+.today-label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.today-activity{font-family:var(--font-d);font-size:2.2rem;letter-spacing:.04em}
+.today-ring{position:relative;display:flex;align-items:center;justify-content:center}
+.ring-inner{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-reps{font-family:var(--font-d);font-size:2rem;line-height:1}
+.ring-target{font-size:.8rem;color:var(--muted)}
+.encouragement{font-size:.85rem;text-align:center;font-weight:500;border-radius:8px;padding:.6rem 1rem;width:100%}
+.encouragement.green{color:var(--green);background:rgba(34,197,94,.08)}
+.encouragement.orange{color:var(--orange);background:rgba(249,115,22,.08)}
+.log-row{display:flex;gap:.5rem;width:100%}
+.log-row input{flex:1}
+.btn-log{color:#fff;border:none;border-radius:8px;padding:0 1.25rem;font-size:.9rem;font-weight:600;font-family:var(--font-b);cursor:pointer;white-space:nowrap}
+
+/* LEADERBOARD */
+.leaderboard{display:flex;flex-direction:column;gap:.75rem}
+.leaderboard h2{font-family:var(--font-d);font-size:2rem;letter-spacing:.04em}
+.lb-invite{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.lb-invite-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.lb-code-row{display:flex;align-items:center;gap:.5rem}
+.lb-code{font-family:monospace;font-size:1.4rem;letter-spacing:.2em;color:var(--purple);font-weight:700;flex:1}
+.btn-copy{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:.35rem .75rem;font-size:.75rem;cursor:pointer;font-family:var(--font-b);white-space:nowrap;transition:all .15s}
+.btn-copy:hover{border-color:var(--purple);color:var(--purple)}
+.lb-hint{font-size:.72rem;color:var(--muted)}
+.lb-list{display:flex;flex-direction:column;gap:.5rem}
+.lb-row{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.85rem 1rem;display:flex;align-items:center;gap:.75rem}
+.lb-row.lb-me{border-color:var(--orange);background:rgba(249,115,22,.04)}
+.lb-rank{font-family:var(--font-d);font-size:1.4rem;width:28px;text-align:center;flex-shrink:0;color:var(--muted)}
+.lb-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0}
+.lb-info{flex:1;min-width:0}
+.lb-nick{font-weight:600;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-you{font-size:.65rem;color:var(--orange);margin-left:.3rem;font-weight:400}
+.lb-stats{font-size:.72rem;color:var(--muted);margin-top:.15rem}
+.lb-right{flex-shrink:0;text-align:right}
+.lb-pct{font-family:var(--font-d);font-size:1.2rem;line-height:1}
+.lb-bar-track{width:56px;height:4px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:.3rem;margin-left:auto}
+.lb-bar-fill{height:100%;border-radius:99px}
+
+/* STATS */
+.stats-screen{display:flex;flex-direction:column;gap:1.5rem}
+.stats-screen h2,.calendar-screen h2{font-family:var(--font-d);font-size:2rem;letter-spacing:.04em}
+.stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1rem .75rem;display:flex;flex-direction:column;align-items:center;gap:.25rem}
+.stat-icon{font-size:1.25rem}
+.stat-value{font-family:var(--font-d);font-size:1.5rem}
+.stat-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;text-align:center}
+.progress-section{display:flex;flex-direction:column;gap:.75rem}
+.progress-section h3{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.stat-bar-row{display:flex;align-items:center;gap:.75rem}
+.stat-bar-label{font-size:.75rem;color:var(--muted);width:100px;flex-shrink:0}
+.stat-bar-track{flex:1;height:6px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.stat-bar-fill{height:100%;border-radius:99px;transition:width .6s ease}
+.stat-bar-val{font-size:.8rem;font-weight:600;width:32px;text-align:right;flex-shrink:0}
+
+/* CALENDAR */
+.calendar-screen{display:flex;flex-direction:column;gap:1rem}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem}
+.cal-cell{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:.35rem .2rem;display:flex;flex-direction:column;align-items:center;gap:.15rem;cursor:default;min-height:52px;transition:border-color .15s}
+.cal-past,.cal-today{cursor:pointer}
+.cal-past:hover,.cal-today:hover{border-color:#475569}
+.cal-future{opacity:.4}
+.cal-day-num{font-size:.6rem;color:var(--muted);font-weight:500}
+.cal-pip{width:8px;height:8px;border-radius:50%}
+.cal-reps{font-size:.6rem;color:var(--text);font-weight:600}
+.cal-legend{display:flex;flex-wrap:wrap;gap:.75rem}
+.cal-legend span{display:flex;align-items:center;gap:.35rem;font-size:.72rem;color:var(--muted)}
+.pip{display:inline-block;width:8px;height:8px;border-radius:50%}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:99;padding:1rem}
+.edit-modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.5rem;display:flex;flex-direction:column;gap:.75rem;width:100%;max-width:340px}
+.edit-modal h3{font-family:var(--font-d);font-size:1.5rem}
+.edit-modal p{font-size:.8rem;color:var(--muted);line-height:1.5}
+.modal-row{display:flex;gap:.5rem;margin-top:.25rem}
+</style>
+</head>
+<body>
+<div id="root"><div class="loading"><div class="loading-spinner"></div>Loading…</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, onSnapshot, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+// ═══════════════════════════════════════════════════════════════════
+//  🔧  PASTE YOUR FIREBASE CONFIG HERE  (replace all "YOUR_..." values)
+// ═══════════════════════════════════════════════════════════════════
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBZL5RRj76TVyiZvDBtMryjv7n5bScO8YA",
+  authDomain: "group-challenges-d61d4.firebaseapp.com",
+  projectId: "group-challenges-d61d4",
+  storageBucket: "group-challenges-d61d4.firebasestorage.app",
+  messagingSenderId: "167454923478",
+  appId: "1:167454923478:web:20fe0bd306cf56ea438777"
+};
+// ═══════════════════════════════════════════════════════════════════
+
+const { useState, useEffect, useCallback, useRef, createElement: h, Fragment } = React;
+
+// ── Firebase ──────────────────────────────────────────────────────
+let db = null;
+const firebaseOk = FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY";
+if (firebaseOk) {
+  try { db = getFirestore(initializeApp(FIREBASE_CONFIG)); }
+  catch(e) { console.error("Firebase:", e); }
+}
+
+// ── LocalStorage ──────────────────────────────────────────────────
+const LS = "challng-v3";
+const load = () => { try { return JSON.parse(localStorage.getItem(LS)||"{}"); } catch{ return {}; } };
+const save = d => { try { localStorage.setItem(LS, JSON.stringify(d)); } catch{} };
+
+// ── Helpers ───────────────────────────────────────────────────────
+const today = () => new Date().toISOString().split("T")[0];
+const addDays = (base,n) => { const d=new Date(base); d.setDate(d.getDate()+n); return d.toISOString().split("T")[0]; };
+const getDayNum = (s,d) => Math.floor((new Date(d)-new Date(s))/86400000)+1;
+const COLORS = ["#f97316","#22c55e","#a855f7","#3b82f6","#ec4899","#eab308","#14b8a6","#f43f5e"];
+const genCode = () => Math.random().toString(36).slice(2,8).toUpperCase();
+
+function avatarColor(nick) {
+  const c=COLORS; let h=0;
+  for(let i=0;i<nick.length;i++) h=(h*31+nick.charCodeAt(i))%c.length;
+  return c[Math.abs(h)%c.length];
+}
+const initials = n => n.slice(0,2).toUpperCase();
+
+const ENCS=[
+  {t:100,msg:"ABSOLUTE LEGEND. You crushed it! 🔥"},
+  {t:90,msg:"Nearly perfect! Unstoppable! 💪"},
+  {t:75,msg:"Strong work! Keep the momentum! ⚡"},
+  {t:50,msg:"Halfway there! You showed up. 👊"},
+  {t:1,msg:"A start is a start. Build on it! 🌱"},
+  {t:0,msg:"Don't let it become two. Come back! 😤"},
+];
+const encourage = (r,t) => { const p=t>0?(r/t)*100:0; return (ENCS.find(e=>p>=e.t)||ENCS.at(-1)).msg; };
+
+function stats(logs={}, totalDays, dailyTarget, startDate) {
+  const td=today(); let done=0,tot=0,perf=0,streak=0,best=0,tmp=0;
+  for(let i=0;i<totalDays;i++){
+    const d=addDays(startDate,i); if(d>td) break;
+    const r=logs[d]||0;
+    if(r>0){done++;tot+=r;tmp++;if(r>=dailyTarget)perf++;}
+    else{if(tmp>best)best=tmp;tmp=0;}
+  }
+  streak=tmp; if(tmp>best)best=tmp;
+  const passed=Math.max(0,getDayNum(startDate,td)-1);
+  return{done,tot,perf,streak,best,passed,left:Math.max(0,totalDays-passed),
+    rate:passed>0?Math.round((done/passed)*100):0, avg:done>0?Math.round(tot/done):0};
+}
+
+// ── Ring ──────────────────────────────────────────────────────────
+function Ring({pct,size=130,stroke=11,color}){
+  const r=(size-stroke)/2,c=2*Math.PI*r,off=c-(Math.min(pct,100)/100)*c;
+  return h('svg',{width:size,height:size,style:{transform:"rotate(-90deg)"}},
+    h('circle',{cx:size/2,cy:size/2,r,fill:"none",stroke:"#1e293b",strokeWidth:stroke}),
+    h('circle',{cx:size/2,cy:size/2,r,fill:"none",stroke:color,strokeWidth:stroke,
+      strokeDasharray:c,strokeDashoffset:off,strokeLinecap:"round",
+      style:{transition:"stroke-dashoffset .6s ease"}}));
+}
+
+// ── NicknameScreen ────────────────────────────────────────────────
+function NicknameScreen({onSave}){
+  const [v,setV]=useState("");
+  const ok=v.trim().length>=2;
+  return h('div',{className:"nick-screen"},
+    h('div',{className:"nick-hero"},
+      h('div',{className:"nick-logo"},"⚡ CHALLNG"),
+      h('div',{className:"nick-sub"},"Show up. Every day.")),
+    h('div',{className:"nick-form"},
+      h('div',{className:"field"},
+        h('label',null,"Your nickname"),
+        h('input',{type:"text",placeholder:"e.g. Alex, Coach Mike…",maxLength:20,
+          value:v,onChange:e=>setV(e.target.value),
+          onKeyDown:e=>e.key==="Enter"&&ok&&onSave(v.trim())})),
+      h('button',{className:"btn-primary",style:{background:"#f97316"},disabled:!ok,
+        onClick:()=>onSave(v.trim())},"Let's go →")));
+}
+
+// ── HomeScreen ────────────────────────────────────────────────────
+function HomeScreen({nick,personal,groups,onPickPersonal,onPickGroup,onNewPersonal,onNewGroup,onChangeNick}){
+  const td=today();
+  const card=(c,isGroup)=>{
+    const logs=isGroup?(c.memberLogs?.[nick]||{}):(c.logs||{});
+    const s=stats(logs,c.totalDays,c.dailyTarget,c.startDate);
+    const dn=getDayNum(c.startDate,td);
+    const active=dn>=1&&dn<=c.totalDays, ended=dn>c.totalDays;
+    const pct=s.passed>0?Math.round((s.done/s.passed)*100):0;
+    const tp=c.dailyTarget>0?Math.round(((logs[td]||0)/c.dailyTarget)*100):0;
+    return h('div',{key:c.id,className:"cl-card",onClick:()=>isGroup?onPickGroup(c.id):onPickPersonal(c.id)},
+      h('div',{className:"cl-card-left"},
+        h('div',{className:"cl-color-bar",style:{background:c.color}}),
+        h('div',{style:{flex:1,minWidth:0}},
+          h('div',{className:"cl-name"},c.activity),
+          h('div',{className:"cl-meta"},
+            `${c.dailyTarget} reps · ${c.totalDays}d`,
+            active&&h('span',{className:"badge badge-active"},`Day ${dn}`),
+            ended&&h('span',{className:"badge badge-done"},"Done"),
+            !active&&!ended&&h('span',{className:"badge badge-soon"},"Soon"),
+            isGroup&&h('span',{className:"badge badge-group"},`👥 ${(c.members||[]).length}`)),
+          active&&h('div',{className:"cl-mini-bar"},
+            h('div',{className:"cl-mini-fill",style:{width:`${Math.min(tp,100)}%`,background:c.color}})))),
+      h('div',{className:"cl-card-right"},
+        h('div',{className:"cl-pct",style:{color:c.color}},pct+"%"),
+        h('div',{className:"cl-streak"},`🔥 ${s.streak}d`)));
+  };
+  return h('div',{className:"home-screen"},
+    h('div',{className:"home-header"},
+      h('div',null,
+        h('div',{className:"app-logo"},"⚡ CHALLNG"),
+        h('div',{className:"app-tagline"},"Show up. Every day.")),
+      h('div',{className:"nick-chip",onClick:onChangeNick},
+        h('div',{className:"nick-avatar",style:{background:avatarColor(nick)}},initials(nick)),
+        nick)),
+    h('div',null,
+      h('div',{className:"section-label"},"Personal"),
+      h('div',{style:{height:".5rem"}}),
+      personal.length?h('div',{className:"challenge-list"},...personal.map(c=>card(c,false)))
+        :h('div',{className:"empty-section"},"No personal challenges yet.")),
+    h('div',null,
+      h('div',{className:"section-label"},"Group"),
+      h('div',{style:{height:".5rem"}}),
+      groups.length?h('div',{className:"challenge-list"},...groups.map(c=>card(c,true)))
+        :h('div',{className:"empty-section"},"No group challenges yet.")),
+    h('div',{className:"fab-row"},
+      h('button',{className:"btn-fab btn-fab-personal",onClick:onNewPersonal},"+ Personal"),
+      h('button',{className:"btn-fab btn-fab-group",onClick:onNewGroup},"👥 Group")));
+}
+
+// ── SetupPersonal ─────────────────────────────────────────────────
+function SetupPersonal({idx,onSave,onCancel}){
+  const [f,setF]=useState({activity:"",dailyTarget:"",totalDays:"",startDate:today()});
+  const s=(k,v)=>setF(p=>({...p,[k]:v}));
+  const ok=f.activity.trim()&&+f.dailyTarget>0&&+f.totalDays>0&&f.startDate;
+  const color=COLORS[idx%COLORS.length];
+  return h('div',{className:"setup-screen"},
+    h('div',{className:"setup-hero"},
+      h('div',{className:"setup-swatch",style:{background:color}}),
+      h('h1',{style:{color}},"Personal Challenge"),
+      h('p',null,"Just you. Every day.")),
+    h('div',{className:"setup-form"},
+      h('div',{className:"field"},h('label',null,"Activity"),
+        h('input',{type:"text",placeholder:"e.g. Push-ups, Squats…",value:f.activity,onChange:e=>s("activity",e.target.value)})),
+      h('div',{className:"field-row"},
+        h('div',{className:"field"},h('label',null,"Daily Reps"),
+          h('input',{type:"number",placeholder:"100",min:"1",value:f.dailyTarget,onChange:e=>s("dailyTarget",e.target.value)})),
+        h('div',{className:"field"},h('label',null,"Total Days"),
+          h('input',{type:"number",placeholder:"30",min:"1",max:"365",value:f.totalDays,onChange:e=>s("totalDays",e.target.value)}))),
+      h('div',{className:"field"},h('label',null,"Start Date"),
+        h('input',{type:"date",value:f.startDate,onChange:e=>s("startDate",e.target.value)})),
+      h('button',{className:"btn-primary",style:{background:color},disabled:!ok,onClick:()=>onSave(f,color)},"Start →"),
+      h('button',{className:"btn-ghost",onClick:onCancel},"Cancel")));
+}
+
+// ── SetupGroup ────────────────────────────────────────────────────
+function SetupGroup({idx,nick,onSave,onJoin,onCancel}){
+  const [f,setF]=useState({activity:"",dailyTarget:"",totalDays:"",startDate:today()});
+  const [code,setCode]=useState("");
+  const [busy,setBusy]=useState(false);
+  const [err,setErr]=useState("");
+  const s=(k,v)=>setF(p=>({...p,[k]:v}));
+  const ok=f.activity.trim()&&+f.dailyTarget>0&&+f.totalDays>0&&f.startDate;
+  const color=COLORS[(idx+1)%COLORS.length];
+
+  const doJoin=async()=>{
+    const c=code.trim().toUpperCase(); if(!c){setErr("Enter a code.");return;}
+    setBusy(true); setErr("");
+    try{ await onJoin(c); }
+    catch(e){ setErr(e.message||"Not found. Check the code."); }
+    setBusy(false);
+  };
+
+  if(!firebaseOk||!db) return h('div',{className:"setup-screen"},
+    h('div',{className:"info-banner"},
+      h('b',null,"⚠️ Firebase not configured"),
+      "Open the HTML file in a text editor, find the ",h('code',null,"FIREBASE_CONFIG")," section near the top, and paste in your project's config values from the Firebase console. Save the file and re-upload to GitHub."),
+    h('button',{className:"btn-ghost",style:{marginTop:"1rem"},onClick:onCancel},"← Back"));
+
+  return h('div',{className:"setup-screen"},
+    h('div',{className:"setup-hero"},
+      h('div',{className:"setup-swatch",style:{background:color}}),
+      h('h1',{style:{color:"#a855f7"}},"Group Challenge"),
+      h('p',null,"Create one, or join with a code.")),
+    h('div',{className:"setup-form"},
+      h('div',{className:"field"},h('label',null,"Activity"),
+        h('input',{type:"text",placeholder:"e.g. Push-ups, Squats…",value:f.activity,onChange:e=>s("activity",e.target.value)})),
+      h('div',{className:"field-row"},
+        h('div',{className:"field"},h('label',null,"Daily Reps"),
+          h('input',{type:"number",placeholder:"100",min:"1",value:f.dailyTarget,onChange:e=>s("dailyTarget",e.target.value)})),
+        h('div',{className:"field"},h('label',null,"Total Days"),
+          h('input',{type:"number",placeholder:"30",min:"1",max:"365",value:f.totalDays,onChange:e=>s("totalDays",e.target.value)}))),
+      h('div',{className:"field"},h('label',null,"Start Date"),
+        h('input',{type:"date",value:f.startDate,onChange:e=>s("startDate",e.target.value)})),
+      h('button',{className:"btn-purple",disabled:!ok,onClick:()=>onSave(f,color)},"Create Group →"),
+      h('div',{className:"divider"},"or"),
+      h('div',{className:"join-box"},
+        h('div',{className:"join-box-title"},"Join with invite code"),
+        h('input',{type:"text",placeholder:"e.g. AB12CD",maxLength:6,
+          style:{textTransform:"uppercase",letterSpacing:".15em",fontFamily:"monospace"},
+          value:code,onChange:e=>{setCode(e.target.value.toUpperCase());setErr("");}}),
+        err&&h('p',{className:"err-text"},err),
+        h('button',{className:"btn-purple",disabled:busy||!code.trim(),onClick:doJoin},busy?"Joining…":"Join →")),
+      h('button',{className:"btn-ghost",onClick:onCancel},"Cancel")));
+}
+
+// ── TodayTab ──────────────────────────────────────────────────────
+function TodayTab({challenge,logs,onLog,isGroup,nick}){
+  const td=today(), dn=getDayNum(challenge.startDate,td);
+  const inRange=dn>=1&&dn<=challenge.totalDays;
+  const logged=logs[td]||0;
+  const pct=challenge.dailyTarget>0?Math.round((logged/challenge.dailyTarget)*100):0;
+  const [inp,setInp]=useState("");
+  const doLog=()=>{const v=+inp;if(v>0){onLog(td,logged+v);setInp("");}};
+  if(!inRange) return h('div',{className:"today-card"},
+    h('p',{style:{color:"#64748b",textAlign:"center",padding:"2rem 0"}},
+      dn<1?"⏳ Not started yet.":"🎉 Challenge complete!"));
+  return h('div',{className:"today-card"},
+    isGroup&&h('div',{style:{fontSize:".72rem",color:"#a855f7",alignSelf:"flex-start",fontWeight:600}},`Logging as ${nick}`),
+    h('div',{className:"today-label"},`Day ${dn} of ${challenge.totalDays}`),
+    h('div',{className:"today-activity",style:{color:challenge.color}},challenge.activity),
+    h('div',{className:"today-ring"},
+      h(Ring,{pct,size:140,stroke:12,color:pct>=100?"#22c55e":challenge.color}),
+      h('div',{className:"ring-inner"},
+        h('span',{className:"ring-reps"},logged),
+        h('span',{className:"ring-target"},`/ ${challenge.dailyTarget}`))),
+    pct>=100&&h('div',{className:"encouragement green"},encourage(logged,challenge.dailyTarget)),
+    pct>0&&pct<100&&h('div',{className:"encouragement orange"},encourage(logged,challenge.dailyTarget)),
+    h('div',{className:"log-row"},
+      h('input',{type:"number",placeholder:"Add reps…",min:"0",value:inp,
+        onChange:e=>setInp(e.target.value),onKeyDown:e=>e.key==="Enter"&&doLog()}),
+      h('button',{className:"btn-log",style:{background:challenge.color},onClick:doLog},"+ Log")),
+    logged>0&&h('button',{className:"btn-ghost",onClick:()=>onLog(td,0)},"Reset today"));
+}
+
+// ── LeaderboardTab ────────────────────────────────────────────────
+function LeaderboardTab({challenge,nick}){
+  const [copied,setCopied]=useState(false);
+  const td=today();
+  const members=challenge.members||[];
+  const memberLogs=challenge.memberLogs||{};
+  const rows=[...members].map(m=>{
+    const logs=memberLogs[m]||{};
+    const s=stats(logs,challenge.totalDays,challenge.dailyTarget,challenge.startDate);
+    const tr=logs[td]||0, tp=challenge.dailyTarget>0?Math.round((tr/challenge.dailyTarget)*100):0;
+    return{m,s,tr,tp};
+  }).sort((a,b)=>b.s.tot-a.s.tot);
+
+  const rankIcon=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":String(i+1);
+
+  const copy=()=>{
+    try{navigator.clipboard.writeText(challenge.code).then(()=>{setCopied(true);setTimeout(()=>setCopied(false),2000);});}
+    catch{}
+  };
+
+  return h('div',{className:"leaderboard"},
+    h('h2',{style:{color:"#a855f7"}},"Leaderboard"),
+    h('div',{className:"lb-invite"},
+      h('div',{className:"lb-invite-label"},"Invite Code"),
+      h('div',{className:"lb-code-row"},
+        h('div',{className:"lb-code"},challenge.code),
+        h('button',{className:"btn-copy",onClick:copy},copied?"✓ Copied!":"Copy")),
+      h('div',{className:"lb-hint"},`${members.length} member${members.length!==1?"s":""} · Share this code to invite friends`)),
+    h('div',{className:"lb-list"},...rows.map(({m,s,tr,tp},i)=>
+      h('div',{key:m,className:`lb-row${m===nick?" lb-me":""}`},
+        h('div',{className:"lb-rank"},rankIcon(i)),
+        h('div',{className:"lb-avatar",style:{background:avatarColor(m)}},initials(m)),
+        h('div',{className:"lb-info"},
+          h('div',{className:"lb-nick"},m,m===nick&&h('span',{className:"lb-you"},"(you)")),
+          h('div',{className:"lb-stats"},`${s.tot.toLocaleString()} total · 🔥 ${s.streak}d streak · Today: ${tr}`)),
+        h('div',{className:"lb-right"},
+          h('div',{className:"lb-pct",style:{color:challenge.color}},tp+"%"),
+          h('div',{className:"lb-bar-track"},
+            h('div',{className:"lb-bar-fill",style:{width:`${Math.min(tp,100)}%`,background:challenge.color}})))))));
+}
+
+// ── StatsTab ──────────────────────────────────────────────────────
+function StatsTab({challenge,logs}){
+  const s=stats(logs,challenge.totalDays,challenge.dailyTarget,challenge.startDate);
+  const c=challenge.color;
+  const cards=[
+    {l:"Streak",v:s.streak+"d",i:"🔥"},{l:"Best Streak",v:s.best+"d",i:"🏆"},
+    {l:"Total Reps",v:s.tot.toLocaleString(),i:"💪"},{l:"Avg/Day",v:s.avg,i:"📊"},
+    {l:"Perfect Days",v:s.perf,i:"⭐"},{l:"Days Left",v:s.left,i:"📅"},
+  ];
+  return h('div',{className:"stats-screen"},
+    h('h2',{style:{color:c}},"Your Stats"),
+    h('div',{className:"stat-cards"},...cards.map(x=>
+      h('div',{key:x.l,className:"stat-card"},
+        h('span',{className:"stat-icon"},x.i),
+        h('span',{className:"stat-value"},x.v),
+        h('span',{className:"stat-label"},x.l)))),
+    h('div',{className:"progress-section"},
+      h('h3',null,"Progress"),
+      ...[
+        {l:"Days Done",v:s.done,m:challenge.totalDays,c},
+        {l:"Completion %",v:s.rate,m:100,c:"#22c55e"},
+        {l:"Perfect Days",v:s.perf,m:Math.max(s.passed,1),c:"#a855f7"},
+      ].map(b=>h('div',{key:b.l,className:"stat-bar-row"},
+        h('span',{className:"stat-bar-label"},b.l),
+        h('div',{className:"stat-bar-track"},
+          h('div',{className:"stat-bar-fill",style:{width:`${Math.min((b.v/b.m)*100,100)}%`,background:b.c}})),
+        h('span',{className:"stat-bar-val"},b.v)))));
+}
+
+// ── CalendarTab ───────────────────────────────────────────────────
+function CalendarTab({challenge,logs,onLog}){
+  const {startDate,totalDays,dailyTarget,color}=challenge;
+  const td=today();
+  const [editing,setEditing]=useState(null);
+  const [ev,setEv]=useState("");
+  const save=()=>{if(editing){onLog(editing,+ev||0);setEditing(null);}};
+  const days=Array.from({length:totalDays},(_,i)=>{
+    const d=addDays(startDate,i),r=logs[d]||0,p=dailyTarget>0?(r/dailyTarget)*100:0;
+    return{d,r,p,past:d<td,isToday:d===td,n:i+1};
+  });
+  return h('div',{className:"calendar-screen"},
+    h('h2',{style:{color}},"All Days"),
+    editing&&h('div',{className:"modal-overlay",onClick:()=>setEditing(null)},
+      h('div',{className:"edit-modal",onClick:e=>e.stopPropagation()},
+        h('h3',{style:{color}},`Day ${getDayNum(startDate,editing)}`),
+        h('p',null,editing),
+        h('input',{type:"number",min:"0",autoFocus:true,value:ev,
+          onChange:e=>setEv(e.target.value),
+          onKeyDown:e=>{if(e.key==="Enter")save();if(e.key==="Escape")setEditing(null);}}),
+        h('div',{className:"modal-row"},
+          h('button',{className:"btn-ghost sm",onClick:()=>setEditing(null)},"Cancel"),
+          h('button',{className:"btn-primary",style:{background:color},onClick:save},"Save")))),
+    h('div',{className:"calendar-grid"},...days.map(({d,r,p,past,isToday,n})=>{
+      const bg=p>=100?"#22c55e":p>0?color:(past||isToday)?"#ef4444":"#334155";
+      return h('div',{key:d,
+        className:`cal-cell${isToday?" cal-today":""}${past||isToday?" cal-past":" cal-future"}`,
+        style:isToday?{borderColor:color}:{},
+        onClick:()=>{if(past||isToday){setEditing(d);setEv(r||"");}},},
+        h('div',{className:"cal-day-num"},n),
+        h('div',{className:"cal-pip",style:{background:bg}}),
+        r>0&&h('div',{className:"cal-reps"},r));
+    })),
+    h('div',{className:"cal-legend"},
+      ...([["#22c55e","Goal met"],["#f97316","Partial"],["#ef4444","Missed"],["#334155","Upcoming"]]).map(([bg,l])=>
+        h('span',{key:l},h('span',{className:"pip",style:{background:bg}}),l))));
+}
+
+// ── PersonalDetail ────────────────────────────────────────────────
+function PersonalDetail({c,onLog,onBack,onDelete}){
+  const [tab,setTab]=useState("today");
+  const [del,setDel]=useState(false);
+  const logs=c.logs||{};
+  return h(Fragment,null,
+    h('div',{className:"detail-header"},
+      h('button',{className:"btn-back",onClick:onBack},"← Back"),
+      h('div',{className:"detail-title-wrap"},
+        h('div',{className:"detail-dot",style:{background:c.color}}),
+        h('div',null,h('div',{className:"detail-name"},c.activity),h('div',{className:"detail-meta"},`${c.dailyTarget} reps · ${c.totalDays} days`))),
+      h('button',{className:"btn-del",onClick:()=>setDel(true)},"🗑")),
+    del&&h('div',{className:"modal-overlay",onClick:()=>setDel(false)},
+      h('div',{className:"edit-modal",onClick:e=>e.stopPropagation()},
+        h('h3',{style:{color:"#ef4444"}},"Delete?"),
+        h('p',null,`Remove "${c.activity}"? This cannot be undone.`),
+        h('div',{className:"modal-row"},
+          h('button',{className:"btn-ghost sm",onClick:()=>setDel(false)},"Cancel"),
+          h('button',{className:"btn-danger",onClick:onDelete},"Delete")))),
+    h('div',{className:"tabs"},
+      ...[["today","Today"],["stats","Stats"],["log","Calendar"]].map(([id,lbl])=>
+        h('button',{key:id,className:`tab${tab===id?" active":""}`,
+          style:tab===id?{color:c.color,borderBottomColor:c.color}:{},
+          onClick:()=>setTab(id)},lbl))),
+    h('div',{className:"scroll-area"},
+      tab==="today"&&h(TodayTab,{challenge:c,logs,onLog,isGroup:false}),
+      tab==="stats"&&h(StatsTab,{challenge:c,logs}),
+      tab==="log"&&h(CalendarTab,{challenge:c,logs,onLog})));
+}
+
+// ── GroupDetail ───────────────────────────────────────────────────
+function GroupDetail({c,nick,onLog,onBack,onLeave}){
+  const [tab,setTab]=useState("today");
+  const [conf,setConf]=useState(false);
+  const myLogs=(c.memberLogs||{})[nick]||{};
+  const isOwner=c.createdBy===nick;
+  return h(Fragment,null,
+    h('div',{className:"detail-header"},
+      h('button',{className:"btn-back",onClick:onBack},"← Back"),
+      h('div',{className:"detail-title-wrap"},
+        h('div',{className:"detail-dot",style:{background:c.color}}),
+        h('div',null,
+          h('div',{className:"detail-name"},c.activity),
+          h('div',{className:"detail-meta"},`👥 Group · ${c.dailyTarget} reps · ${c.totalDays} days`))),
+      h('button',{className:"btn-del",onClick:()=>setConf(true)},"🚪")),
+    conf&&h('div',{className:"modal-overlay",onClick:()=>setConf(false)},
+      h('div',{className:"edit-modal",onClick:e=>e.stopPropagation()},
+        h('h3',{style:{color:"#ef4444"}},isOwner?"Delete Group?":"Leave Group?"),
+        h('p',null,isOwner?"This removes the challenge for all members.":
+          `You'll lose your progress in "${c.activity}".`),
+        h('div',{className:"modal-row"},
+          h('button',{className:"btn-ghost sm",onClick:()=>setConf(false)},"Cancel"),
+          h('button',{className:"btn-danger",onClick:onLeave},isOwner?"Delete":"Leave")))),
+    h('div',{className:"tabs"},
+      ...[["today","Today"],["board","Leaderboard"],["stats","My Stats"],["log","My Calendar"]].map(([id,lbl])=>
+        h('button',{key:id,className:`tab${tab===id?" active":""}`,
+          style:tab===id?{color:c.color,borderBottomColor:c.color}:{},
+          onClick:()=>setTab(id)},lbl))),
+    h('div',{className:"scroll-area"},
+      tab==="today"&&h(TodayTab,{challenge:c,logs:myLogs,onLog,isGroup:true,nick}),
+      tab==="board"&&h(LeaderboardTab,{challenge:c,nick}),
+      tab==="stats"&&h(StatsTab,{challenge:c,logs:myLogs}),
+      tab==="log"&&h(CalendarTab,{challenge:c,logs:myLogs,onLog})));
+}
+
+// ── App ───────────────────────────────────────────────────────────
+function App(){
+  const [local,setLocal]=useState(load);
+  const nick=local.nickname||null;
+  const [screen,setScreen]=useState("home");
+  const [personal,setPersonal]=useState(local.challenges||[]);
+  const [groups,setGroups]=useState([]);
+  const [apid,setApid]=useState(null);
+  const [agid,setAgid]=useState(null);
+  const unsubs=useRef([]);
+
+  // Persist personal
+  useEffect(()=>{
+    const u={...local,challenges:personal};
+    setLocal(u); save(u);
+  },[personal]);
+
+  // Subscribe to group docs
+  useEffect(()=>{
+    unsubs.current.forEach(f=>f());
+    unsubs.current=[];
+    if(!nick||!db) return;
+    const ids=local.groupIds||[];
+    if(!ids.length){setGroups([]);return;}
+    const map={};
+    ids.forEach(gid=>{
+      const unsub=onSnapshot(doc(db,"groups",gid),snap=>{
+        if(snap.exists()) map[gid]={id:snap.id,...snap.data()};
+        else delete map[gid];
+        setGroups(Object.values(map));
+      });
+      unsubs.current.push(unsub);
+    });
+    return()=>{ unsubs.current.forEach(f=>f()); };
+  },[nick, JSON.stringify(local.groupIds||[])]);
+
+  const saveNick=n=>{ const u={...local,nickname:n}; setLocal(u); save(u); };
+  const addGid=gid=>{
+    if((local.groupIds||[]).includes(gid)) return;
+    const u={...local,groupIds:[...(local.groupIds||[]),gid]};
+    setLocal(u); save(u);
+  };
+  const removeGid=gid=>{
+    const u={...local,groupIds:(local.groupIds||[]).filter(i=>i!==gid)};
+    setLocal(u); save(u);
+  };
+
+  // Personal ops
+  const newPersonal=(f,color)=>{
+    const c={id:Date.now().toString(),activity:f.activity.trim(),
+      dailyTarget:+f.dailyTarget,totalDays:+f.totalDays,startDate:f.startDate,color,logs:{}};
+    setPersonal(p=>[...p,c]); setApid(c.id); setScreen("pd");
+  };
+  const logPersonal=(id,date,reps)=>setPersonal(p=>p.map(c=>c.id===id?{...c,logs:{...(c.logs||{}),[date]:reps}}:c));
+  const delPersonal=id=>{ setPersonal(p=>p.filter(c=>c.id!==id)); setScreen("home"); };
+
+  // Group ops
+  const newGroup=async(f,color)=>{
+    if(!db) return;
+    const code=genCode(), gid=`${code}_${Date.now()}`;
+    await setDoc(doc(db,"groups",gid),{
+      id:gid,code,activity:f.activity.trim(),dailyTarget:+f.dailyTarget,
+      totalDays:+f.totalDays,startDate:f.startDate,color,createdBy:nick,
+      members:[nick],memberLogs:{[nick]:{}},createdAt:serverTimestamp()
+    });
+    addGid(gid); setAgid(gid); setScreen("gd");
+  };
+
+  const joinGroup=async(code)=>{
+    if(!db) throw new Error("Firebase not ready");
+    const q=query(collection(db,"groups"),where("code","==",code));
+    const snap=await getDocs(q);
+    if(snap.empty) throw new Error("Challenge not found. Check the code.");
+    const d=snap.docs[0], gid=d.id, data=d.data();
+    if(!(data.members||[]).includes(nick)){
+      await updateDoc(doc(db,"groups",gid),{
+        members:[...(data.members||[]),nick],[`memberLogs.${nick}`]:{}
+      });
+    }
+    addGid(gid); setAgid(gid); setScreen("gd");
+  };
+
+  const logGroup=async(gid,date,reps)=>{
+    if(!db) return;
+    await updateDoc(doc(db,"groups",gid),{[`memberLogs.${nick}.${date}`]:reps});
+  };
+
+  const leaveGroup=async(gid,isOwner)=>{
+    if(!db) return;
+    if(isOwner){ await deleteDoc(doc(db,"groups",gid)); }
+    else {
+      const snap=await getDoc(doc(db,"groups",gid));
+      if(snap.exists()){
+        const d=snap.data(), ml={...(d.memberLogs||{})};
+        delete ml[nick];
+        await updateDoc(doc(db,"groups",gid),{
+          members:(d.members||[]).filter(m=>m!==nick),memberLogs:ml
+        });
+      }
+    }
+    removeGid(gid); setScreen("home");
+  };
+
+  if(!nick) return h(NicknameScreen,{onSave:saveNick});
+
+  if(screen==="newP") return h('div',{className:"scroll-area",style:{paddingTop:"1rem"}},
+    h(SetupPersonal,{idx:personal.length,onSave:(f,c)=>newPersonal(f,c),onCancel:()=>setScreen("home")}));
+
+  if(screen==="newG") return h('div',{className:"scroll-area",style:{paddingTop:"1rem"}},
+    h(SetupGroup,{idx:personal.length+groups.length,nick,
+      onSave:(f,c)=>newGroup(f,c),onJoin:joinGroup,onCancel:()=>setScreen("home")}));
+
+  if(screen==="pd"){
+    const c=personal.find(x=>x.id===apid); if(!c){setScreen("home");return null;}
+    return h(PersonalDetail,{c,onLog:(d,r)=>logPersonal(c.id,d,r),
+      onBack:()=>setScreen("home"),onDelete:()=>delPersonal(c.id)});
+  }
+
+  if(screen==="gd"){
+    const c=groups.find(x=>x.id===agid); if(!c){setScreen("home");return null;}
+    return h(GroupDetail,{c,nick,onLog:(d,r)=>logGroup(c.id,d,r),
+      onBack:()=>setScreen("home"),onLeave:()=>leaveGroup(c.id,c.createdBy===nick)});
+  }
+
+  return h(HomeScreen,{nick,personal,groups,
+    onPickPersonal:id=>{setApid(id);setScreen("pd");},
+    onPickGroup:id=>{setAgid(id);setScreen("gd");},
+    onNewPersonal:()=>setScreen("newP"),
+    onNewGroup:()=>setScreen("newG"),
+    onChangeNick:()=>{const n=prompt("New nickname (min 2 chars):");if(n&&n.trim().length>=2)saveNick(n.trim());}
+  });
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>
